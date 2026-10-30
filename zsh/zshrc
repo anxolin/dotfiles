@@ -103,13 +103,8 @@ if [[ -a ~/.zsh ]]; then
   done
 fi
 
-export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
-
 # Regenerate stale completions now that every tool is on PATH.
 zsh-completions-refresh
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 
 # To customize prompt, run `p10k configure` or edit ~/dotfiles/zsh/p10k-light.zsh.
 [[ ! -f ~/dotfiles/zsh/p10k-light.zsh ]] || source ~/dotfiles/zsh/p10k-light.zsh
