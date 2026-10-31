@@ -6,3 +6,4 @@ zsh/zshrc
 vim/vimrc
 tmux/tmux.conf
 tig/tigrc
+opencode/opencode.json
