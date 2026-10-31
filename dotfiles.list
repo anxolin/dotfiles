@@ -1,3 +1,16 @@
+# What install.sh symlinks out of ~/dotfiles.
+#
+#   <source> [destination]
+#
+#   source        path inside ~/dotfiles
+#   destination   path relative to ~ — optional; defaults to ".<basename of
+#                 source>", so `git/gitconfig` lands on `~/.gitconfig`.
+#
+# Parent directories are created automatically.
+#
+# Some dynamic dotfiles are not listed here (handled by install/install-*.sh): i.e bat, glow, lazygit, nvim, obsidian, vscode.
+
+# source                   destination (relative to ~)
 git/gitconfig
 git/gitignore_global
 bash/bashrc
@@ -6,4 +19,4 @@ zsh/zshrc
 vim/vimrc
 tmux/tmux.conf
 tig/tigrc
-opencode/opencode.json
+opencode/opencode.json     .config/opencode/opencode.json

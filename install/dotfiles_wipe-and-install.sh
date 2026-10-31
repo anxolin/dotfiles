@@ -2,38 +2,49 @@
 set -e
 
 ############################
-# .make.sh
-# This script creates symlinks from the home directory to any desired dotfiles in ~/dotfiles
+# dotfiles_wipe-and-install.sh
+# Creates symlinks from ~/dotfiles into the destinations listed in dotfiles.list
+# (the home directory by default, ~/.config/<app>/... when a second column says so).
 ############################
 
 # dotfiles directory
 DOT_FILES=~/dotfiles
-cd $DOT_FILES
+cd "$DOT_FILES"
 
+source "$DOT_FILES/install/lib/dotfiles-list.sh"
 
 echo "[dotfiles-wipe-and-install] Create local ZSH config directory"
 mkdir -p ~/.zsh
 touch ~/.zsh/alias.zsh ~/.zsh/config.zsh ~/.zsh/dev.zsh ~/.zsh/path.zsh
 
 # Dot files install:
-#   1. Backup: Copy any existing dotfiles to dotfiles_old directory
-#   2. Symlink: Create symlinks in the homedir pointing to the dotfile
+#   1. Backup: dotfiles_backup.sh already snapshotted the destinations
+#   2. Symlink: destination -> the file in ~/dotfiles
 printf "[dotfiles-wipe-and-install] Wipe previous dotfiles and install new ones\n"
-while read FILE; do
-  if [ "$FILE" == "" ]; then
-    echo "[dotfiles-wipe-and-install] Error, file is undefined"
+
+# Parsed up front: a malformed dotfiles.list aborts here (set -e), before
+# anything on disk has been touched.
+ENTRIES=$(dotfiles_entries)
+
+while IFS=$'\t' read -r FILE TARGET; do
+  [ -n "$FILE" ] || continue
+  SRC="$DOT_FILES/$FILE"
+  DST="$HOME/$TARGET"
+
+  if [ ! -e "$SRC" ]; then
+    printf "[dotfiles-wipe-and-install] Error, '%s' listed in dotfiles.list does not exist\n" "$FILE"
     exit 1
   fi
-  # FILE may be a plain name (e.g. "vimrc") or a subpath (e.g. "zsh/zshrc").
-  # The home-side dotfile uses just the basename so subpaths still produce ~/.zshrc etc.
-  TARGET=".$(basename "$FILE")"
-  rm -rf "$HOME/$TARGET"
+
+  # Nested destinations (e.g. .config/opencode/) may not exist yet.
+  mkdir -p "$(dirname "$DST")"
+  rm -rf "$DST"
 
   # All entries are simple symlinks. Machine-local overrides for git live in
   # ~/.gitconfig.local (loaded via the [include] in git/gitconfig).
-  printf "[dotfiles-wipe-and-install] Creating symlink %s -> %s\n" "$TARGET" "$DOT_FILES/$FILE"
-  ln -s "$DOT_FILES/$FILE" "$HOME/$TARGET"
-done < dotfiles.list
+  printf "[dotfiles-wipe-and-install] Creating symlink ~/%s -> %s\n" "$TARGET" "$SRC"
+  ln -s "$SRC" "$DST"
+done <<< "$ENTRIES"
 
 # Machine-local git config: bootstrap from the example, never overwrite.
 if [ ! -e ~/.gitconfig.local ]; then

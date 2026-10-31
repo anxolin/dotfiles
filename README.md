@@ -29,7 +29,7 @@ git clone https://github.com/anxolin/dotfiles.git
 `install.sh` does:
 
 1. Backs up existing home-side dotfiles to `~/dotfiles/backup/backup_<timestamp>/` (last 10 retained per prefix).
-2. Wipes the previous symlinks and recreates them from `dotfiles.list`.
+2. Wipes the previous symlinks and recreates them from `dotfiles.list` (home directory by default, `~/.config/<app>/...` where the list says so).
 3. On macOS: also links `vscode/settings.json` and `vscode/keybindings.json` into `~/Library/Application Support/Code/User`.
 4. Installs Oh My Zsh + Powerlevel10k + plugins into `~/.oh-my-zsh`.
 5. Installs the tmux plugin manager (TPM).
@@ -64,6 +64,36 @@ fill it.
 Secrets don't belong here — read them from [`pass`](docs/pass.md) at the point
 of use.
 
+### Adding a dotfile
+
+`dotfiles.list` is the map of what gets symlinked out of `~/dotfiles`. One entry
+per line, up to two columns:
+
+```
+<source>                   <destination>
+```
+
+- **source** — path inside `~/dotfiles`.
+- **destination** — optional, relative to `~`. Omit it and the file lands on
+  `~/.<basename>`, so `git/gitconfig` → `~/.gitconfig`.
+
+Apps that read from `~/.config/<app>/` get the second column; missing parent
+directories are created, and only the listed file is replaced (siblings in that
+directory are left alone):
+
+```
+opencode/opencode.json     .config/opencode/opencode.json
+```
+
+Blank lines and `#` comments are ignored. The format is parsed by
+`install/lib/dotfiles-list.sh`, shared by the backup and symlink steps, so both
+always agree on where a file lives. A bad entry (absolute path, `..`, extra
+column, or a source that doesn't exist) aborts the install before anything on
+disk is touched.
+
+Destinations that aren't a fixed path — bat, glow, lazygit, nvim, obsidian,
+vscode — are handled by their own `install/install-*.sh` instead.
+
 ### Machine-local git config
 
 Put signing keys, per-org identities (`includeIf`) and other per-machine
@@ -90,10 +120,13 @@ The font needs no manual download: `install.sh` installs it via Homebrew ([docs/
 
 ## Restore / revert
 
-`install.sh` snapshots home-side dotfiles into `~/dotfiles/backup/backup_<timestamp>/` before symlinking. To revert a single file:
+`install.sh` snapshots every `dotfiles.list` destination into
+`~/dotfiles/backup/backup_<timestamp>/` before symlinking, mirroring the path
+relative to `~`. To revert a single file:
 
 ```bash
 cp ~/dotfiles/backup/backup_<timestamp>/.zshrc ~/.zshrc
+cp ~/dotfiles/backup/backup_<timestamp>/.config/opencode/opencode.json ~/.config/opencode/opencode.json
 ```
 
 Retention is 10 most recent snapshots per prefix (`backup_`, `nvim_`, `tmux_`); older ones are pruned automatically on each install.
