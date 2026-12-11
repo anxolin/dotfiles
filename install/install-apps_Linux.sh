@@ -11,7 +11,7 @@ set -e
 #   - xdg-utils: Provides xdg-open, used by Neovim's vim.ui.open (e.g. gx to open URLs)
 #   - cmake: To build packages
 #   - bat: cat with syntax highlighting (binary named `batcat` on Debian/Ubuntu)
-#   - tldr: simplified, community-driven man pages
+#   - tldr: simplified, community-driven man pages (via tealdeer on Debian; the old `tldr` package is gone in trixie)
 #   - lnav: log file navigator (merged timelines, SQL over logs)
 #   - pass: Unix password manager (GPG-encrypted file per entry). See docs/pass.md
 #   - gnupg: GPG (pass backend; also signing/email)
@@ -20,7 +20,16 @@ set -e
 
 # If Debian based
 if [[ -f /etc/debian_version ]]; then
-    sudo apt-get -y install ripgrep fd-find fzf zsh xclip xdg-utils cmake bat tldr lnav pass gnupg pinentry-curses
+    sudo apt-get -y install ripgrep fd-find fzf zsh xclip xdg-utils cmake bat lnav pass gnupg pinentry-curses
+
+    # tldr client: Debian trixie dropped the `tldr` package; `tealdeer` provides the `tldr` binary.
+    if ! command -v tldr &>/dev/null; then
+        for pkg in tealdeer tldr; do
+            if apt-cache show "$pkg" &>/dev/null; then
+                sudo apt-get -y install "$pkg" && break
+            fi
+        done
+    fi
 
     # Install gh (GitHub CLI) from the official repo — not in Debian bullseye's apt.
     if ! command -v gh &>/dev/null; then
