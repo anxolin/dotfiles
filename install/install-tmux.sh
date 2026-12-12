@@ -20,4 +20,13 @@ rm -rf $TMUX_CONF_DIR  2>/dev/null || :
 printf "[dotfiles-tmux] Install tmux plugin manager: tpm. Clone repository in $TMUX_CONF_DIR/plugins/tpm\n"
 git clone https://github.com/tmux-plugins/tpm $TMUX_CONF_DIR/plugins/tpm
 
+# Install the plugins declared in ~/.tmux.conf (catppuccin, resurrect, ...).
+# Works without a running tmux server, but needs the tmux binary.
+if command -v tmux &>/dev/null; then
+    printf "[dotfiles-tmux] Install tmux plugins\n"
+    $TMUX_CONF_DIR/plugins/tpm/bin/install_plugins
+else
+    printf "[dotfiles-tmux] tmux not found, skipping plugins. Later run: $TMUX_CONF_DIR/plugins/tpm/bin/install_plugins\n"
+fi
+
 printf "[dotfiles-tmux] tmux installed successfully\n"
