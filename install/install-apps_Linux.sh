@@ -3,6 +3,7 @@ set -e
 
 # Installed apps:
 #   - zsh: Nice shell
+#   - tmux: Terminal multiplexer (plugins installed by install-tmux.sh)
 #   - nvim: Neo Vim (installed separately from source/release in install-nvim-debian.sh)
 #   - ripgrep (rg): Fast code search; superseded silversearcher-ag
 #   - fd (fd-find on Debian, binary `fdfind`): Fast find alternative; used by telescope.nvim and snacks.picker
@@ -20,7 +21,7 @@ set -e
 
 # If Debian based
 if [[ -f /etc/debian_version ]]; then
-    sudo apt-get -y install ripgrep fd-find fzf zsh xclip xdg-utils cmake bat lnav pass gnupg pinentry-curses
+    sudo apt-get -y install ripgrep fd-find fzf zsh tmux xclip xdg-utils cmake bat lnav pass gnupg pinentry-curses
 
     # tldr client: Debian trixie dropped the `tldr` package; `tealdeer` provides the `tldr` binary.
     if ! command -v tldr &>/dev/null; then
@@ -74,11 +75,11 @@ if [[ -f /etc/arch-release ]]; then
     #sudo pacman -S --noconfirm zsh neovim ripgrep ripgrep the_silver_searcher xclip cmake bc bat unzip
     # yay: AUR helper (ships in the extra repo since Jan 2024)
     sudo pacman -S --noconfirm --needed \
-        zsh neovim ripgrep fd fzf xclip xdg-utils cmake bc bat unzip github-cli uv ruff yay tldr lnav pass gnupg pinentry glow
+        zsh tmux neovim ripgrep fd fzf xclip xdg-utils cmake bc bat unzip github-cli uv ruff yay tldr lnav pass gnupg pinentry glow
 fi
 
 # Alpine linux
 if [[ -f /etc/alpine-release ]]; then
     printf "[install-apps-Linux] alpine: Install basic apps\n"
-    sudo apk add --no-cache zsh neovim ripgrep fd fzf xclip xdg-utils cmake bat github-cli uv ruff tldr lnav pass gnupg pinentry glow
+    sudo apk add --no-cache zsh tmux neovim ripgrep fd fzf xclip xdg-utils cmake bat github-cli uv ruff tldr lnav pass gnupg pinentry glow
 fi

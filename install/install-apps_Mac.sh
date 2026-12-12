@@ -40,8 +40,9 @@ dev_dependencies=( zsh ripgrep fd cmake bat tldr lnav solidity uv ruff fzf glow 
 secrets_dependencies=( pass gnupg pinentry-mac gitleaks )
 
 # Tmux:
+#   - tmux: Terminal multiplexer (plugins installed by install-tmux.sh)
 #   - reattach-to-user-namespace: makes tmux clipboard work on macOS. See docs/tmux.md
-tmux_dependencies=( reattach-to-user-namespace )
+tmux_dependencies=( tmux reattach-to-user-namespace )
 
 # Combine all dependencies
 brew_dependencies=( "${vim_dependencies[@]}" "${nvim_dependencies[@]}" "${dev_dependencies[@]}" "${secrets_dependencies[@]}" "${tmux_dependencies[@]}" )

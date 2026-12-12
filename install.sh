@@ -91,18 +91,6 @@ bash "$DOT_FILES/install/install-zsh.sh"
 cat << EOF
 
 
-┌┬┐┌┬┐┬ ┬─┐ ┬
- │ ││││ │┌┴┬┘
- ┴ ┴ ┴└─┘┴ └─
-EOF
-
-# Install tmux plugin manager
-source "$DOT_FILES/install/install-tmux.sh"
-
-
-cat << EOF
-
-
 ┬┌┐┌┌─┐┌┬┐┌─┐┬  ┬
 ││││└─┐ │ ├─┤│  │
 ┴┘└┘└─┘ ┴ ┴ ┴┴─┘┴─┘
@@ -124,6 +112,18 @@ if $INSTALL_APPS; then
 else
   printf "[dotfiles] Skip install apps\n"
 fi
+
+
+cat << EOF
+
+
+┌┬┐┌┬┐┬ ┬─┐ ┬
+ │ ││││ │┌┴┬┘
+ ┴ ┴ ┴└─┘┴ └─
+EOF
+
+# Install tmux plugin manager + plugins (after apps, so tmux is installed)
+source "$DOT_FILES/install/install-tmux.sh"
 
 # Install Catppuccin themes for bat (symlinks repo → bat config dir)
 bash "$DOT_FILES/install/install-bat.sh"
